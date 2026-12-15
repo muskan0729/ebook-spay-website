@@ -67,22 +67,24 @@ const PaymentPage = () => {
             amount,
           },
 
-          merchant: { mid },
+          merchant: {
+            mid,
+            redirect: false,
+          },
 
           handler: {
+            transactionStatus: function (paymentStatus) {
+              console.log("PAYTM TRANSACTION STATUS:", paymentStatus);
+              Paytm.close();
+              navigate(
+                `/payment-result?orderId=${encodeURIComponent(orderId)}`
+              );
+            },
+
             notifyMerchant: function (eventName, data) {
               console.log("PAYTM EVENT:", eventName, data);
-
               if (eventName === "APP_CLOSED") {
                 navigate("/checkout");
-              }
-
-              if (eventName === "TXN_SUCCESS") {
-                navigate(`/payment-result?orderId=${orderId}`);
-              }
-
-              if (eventName === "TXN_FAILURE") {
-                navigate(`/payment-result?orderId=${orderId}`);
               }
             },
           },

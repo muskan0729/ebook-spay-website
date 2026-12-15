@@ -23,41 +23,41 @@ const PaymentResult = () => {
 
 
   useEffect(() => {
-  if (!orderId) return;
+    if (!orderId) return;
 
-  let pollCount = 0;
+    let pollCount = 0;
 
-  const interval = setInterval(async () => {
-    try {
-      pollCount++;
+    const interval = setInterval(async () => {
+      try {
+        pollCount++;
 
-      const res = await checkStatus({ orderId });
+        const res = await checkStatus({ orderId });
 
-      if (res?.order_status === "completed") {
-        setStatus("success");
-        clearInterval(interval);
-        return;
+        if (res?.order_status === "completed") {
+          clearInterval(interval);
+          navigate("/my-account/orders", { replace: true });
+          return;
+        }
+
+        if (res?.order_status === "failed") {
+          setStatus("failed");
+          clearInterval(interval);
+          return;
+        }
+
+        if (pollCount >= 20) {
+          setStatus("timeout");
+          clearInterval(interval);
+        }
+
+      } catch (err) {
+        console.error(err);
       }
+    }, 3000);
 
-      if (res?.order_status === "failed") {
-        setStatus("failed");
-        clearInterval(interval);
-        return;
-      }
+    return () => clearInterval(interval);
 
-      if (pollCount >= 20) {
-        setStatus("timeout");
-        clearInterval(interval);
-      }
-
-    } catch (err) {
-      console.error(err);
-    }
-  }, 3000);
-
-  return () => clearInterval(interval);
-
-}, [orderId, checkStatus]); // ✅ ADD THIS
+  }, [orderId, checkStatus, navigate]); // ✅ ADD THIS
 
 
 
