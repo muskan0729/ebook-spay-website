@@ -43,7 +43,7 @@ export default function CartPopup({
       );
     };
 
-  }, []);
+  }, [open]);
       const { data,loading,refetch } = useGet(open && isLoggedIn ? "cart" : null);
     // console.log("cart fasat",data);
       const [cart, setCart] = useState([]);
